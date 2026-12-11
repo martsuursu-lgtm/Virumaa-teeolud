@@ -679,13 +679,23 @@ document.querySelectorAll('.filters button').forEach(btn=>{
 
 paint();
 
-// Reload once an hour so a page left open (wall screen, phone tab) picks up
-// the daily data refresh. A hidden tab reloads as soon as it is shown again.
-const LOADED_AT = Date.now();
-const RELOAD_MS = 60 * 60 * 1000;
-const reloadIfStale = () => { if (Date.now() - LOADED_AT >= RELOAD_MS) location.reload(); };
-setInterval(() => { if (document.visibilityState === 'visible') reloadIfStale(); }, 60 * 1000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reloadIfStale(); });
+// Check every 5 minutes whether the server has a newer GENERATED_AT and
+// reload only then, so a page left open (wall screen, phone tab) shows the
+// daily refresh within minutes of the push. A hidden tab checks as soon as
+// it is shown again. If the check fails (offline, sandbox), nothing happens.
+const CHECK_MS = 5 * 60 * 1000;
+async function checkForUpdate(){
+  try {
+    const url = location.pathname + '?_=' + Date.now();
+    const res = await fetch(url, {cache:'no-store'});
+    if (!res.ok) return;
+    const m = (await res.text()).match(/const GENERATED_AT = (\d+);/);
+    // load the new version by its own URL so no cache serves the old one
+    if (m && Number(m[1]) > GENERATED_AT) location.replace(location.pathname + '?v=' + m[1]);
+  } catch (e) {}
+}
+setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(); }, CHECK_MS);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkForUpdate(); });
 </script>
 
 </body></html>
