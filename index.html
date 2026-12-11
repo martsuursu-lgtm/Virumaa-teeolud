@@ -678,6 +678,14 @@ document.querySelectorAll('.filters button').forEach(btn=>{
 });
 
 paint();
+
+// Reload once an hour so a page left open (wall screen, phone tab) picks up
+// the daily data refresh. A hidden tab reloads as soon as it is shown again.
+const LOADED_AT = Date.now();
+const RELOAD_MS = 60 * 60 * 1000;
+const reloadIfStale = () => { if (Date.now() - LOADED_AT >= RELOAD_MS) location.reload(); };
+setInterval(() => { if (document.visibilityState === 'visible') reloadIfStale(); }, 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reloadIfStale(); });
 </script>
 
 </body></html>
