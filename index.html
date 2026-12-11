@@ -1,0 +1,683 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#211d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teeolud">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Virumaa teeolud</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fjalla+One&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  :root{
+    --wall:#e7ded0;
+    --bezel:#c9bfa8;
+    --paper:#f5f1e6;
+    --surface:#fffdf8;
+    --surface-2:#ece4d0;
+    --ink:#211d16;
+    --ink-muted:#726b5b;
+    --ink-faint:#a49c88;
+    --line:#ddd2b7;
+    --line-soft:#e9e0cb;
+
+    --accent-lv:#3c6e4f;
+    --accent-lv-ink:#2c5139;
+    --accent-lv-soft:#e0ebe1;
+    --accent-iv:#a85222;
+    --accent-iv-ink:#813e19;
+    --accent-iv-soft:#f2e2d1;
+
+    --closure:#a92b21;
+    --closure-soft:#f4dcd8;
+    --limit:#8c650a;
+    --limit-soft:#f0e5c8;
+    --other:#57616a;
+    --other-soft:#e6e6df;
+
+    --focus:#2f5fc4;
+    --shadow: 0 1px 2px rgba(33,29,22,0.06), 0 6px 20px -8px rgba(33,29,22,0.18);
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --wall:#0c0d0e;
+      --bezel:#000000;
+      --paper:#17181a;
+      --surface:#1f2124;
+      --surface-2:#26282b;
+      --ink:#ece8dd;
+      --ink-muted:#a19a89;
+      --ink-faint:#726c5f;
+      --line:#34363a;
+      --line-soft:#2a2c30;
+
+      --accent-lv:#7db98d;
+      --accent-lv-ink:#9bcda9;
+      --accent-lv-soft:rgba(125,185,141,0.14);
+      --accent-iv:#e2914e;
+      --accent-iv-ink:#eba86f;
+      --accent-iv-soft:rgba(226,145,78,0.14);
+
+      --closure:#e8695f;
+      --closure-soft:rgba(232,105,95,0.16);
+      --limit:#dcb14b;
+      --limit-soft:rgba(220,177,75,0.16);
+      --other:#9aa3ab;
+      --other-soft:rgba(154,163,171,0.13);
+
+      --focus:#7ea6f5;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px -10px rgba(0,0,0,0.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --wall:#0c0d0e;
+    --bezel:#000000;
+    --paper:#17181a;
+    --surface:#1f2124;
+    --surface-2:#26282b;
+    --ink:#ece8dd;
+    --ink-muted:#a19a89;
+    --ink-faint:#726c5f;
+    --line:#34363a;
+    --line-soft:#2a2c30;
+
+    --accent-lv:#7db98d;
+    --accent-lv-ink:#9bcda9;
+    --accent-lv-soft:rgba(125,185,141,0.14);
+    --accent-iv:#e2914e;
+    --accent-iv-ink:#eba86f;
+    --accent-iv-soft:rgba(226,145,78,0.14);
+
+    --closure:#e8695f;
+    --closure-soft:rgba(232,105,95,0.16);
+    --limit:#dcb14b;
+    --limit-soft:rgba(220,177,75,0.16);
+    --other:#9aa3ab;
+    --other-soft:rgba(154,163,171,0.13);
+
+    --focus:#7ea6f5;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 10px 28px -10px rgba(0,0,0,0.55);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:var(--wall);
+    color:var(--ink);
+    font-family:'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  .mono{font-family:'JetBrains Mono', ui-monospace, monospace; font-variant-numeric:tabular-nums;}
+  ::selection{background:var(--focus); color:#fff;}
+  :focus-visible{outline:2px solid var(--focus); outline-offset:2px;}
+
+  /* The dashboard is presented as a 16:9 panel mounted on a wall, like a
+     monitor in an ops room — this is a screen meant to be glanced at, not
+     a document meant to be scrolled. Below the breakpoint (phone widths)
+     the panel dissolves back into an ordinary scrolling page.
+     There used to be a hard `max-width:1440px` cap here — fine on a
+     regular desktop monitor, but on an actual wall-mounted display (a
+     much bigger viewport) it left the panel floating small in a sea of
+     "wall", which is exactly backwards for a screen meant to be read
+     from across a room. The panel now has no width ceiling: it grows to
+     fill the viewport, and `max-height` (paired with `aspect-ratio`)
+     letterboxes it to the largest 16:9 rectangle that fits — full-bleed
+     on a real 16:9 wall screen, centered with slim bars otherwise. */
+  .stage{
+    min-height:100dvh;
+    display:flex; align-items:center; justify-content:center;
+    padding:26px 18px;
+  }
+  .screen{
+    width:100%;
+    background:var(--paper);
+    border-radius:16px;
+    border:1px solid var(--bezel);
+    box-shadow:0 2px 0 var(--bezel), 0 30px 60px -25px rgba(0,0,0,.45), 0 0 0 8px color-mix(in srgb, var(--bezel) 55%, transparent);
+    padding:26px 30px 18px;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  @media (min-width:860px){
+    .screen{ aspect-ratio:16/9; max-height:calc(100dvh - 52px); }
+  }
+
+  /* ---------- Header ---------- */
+  header.hero{
+    border-bottom:3px solid var(--ink);
+    padding:0 0 10px;
+    margin-bottom:10px;
+    flex:0 0 auto;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(11px, .76vw, 19px);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--closure); box-shadow:0 0 0 3px var(--closure-soft);}
+  h1{
+    font-family:'Fjalla One', 'Public Sans', sans-serif;
+    font-weight:400;
+    font-size:clamp(24px, 3.2vw, 58px);
+    letter-spacing:.01em;
+    text-transform:uppercase;
+    margin:0 0 5px;
+    text-wrap:balance;
+    line-height:.95;
+  }
+  .hero-top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap;}
+  .hero-sub{
+    display:flex; flex-wrap:wrap; gap:4px 18px;
+    color:var(--ink-muted);
+    font-size:clamp(13.5px, .94vw, 23px);
+  }
+  .hero-sub b{color:var(--ink); font-weight:600;}
+
+  /* ---------- Toolbar: stat strip + filter tabs share one row on the
+     screen panel so the vertical budget goes to the data, not chrome. */
+  .toolbar{
+    flex:0 0 auto;
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px;
+    margin-bottom:8px;
+  }
+  .stats{
+    display:flex;
+    border:1px solid var(--line);
+    background:var(--surface);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .stat{
+    padding:6px 13px;
+    text-align:center;
+    border-left:1px solid var(--line);
+  }
+  .stat:first-child{border-left:none;}
+  .stat .n{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size:clamp(19px, 1.32vw, 33px);
+    display:block;
+    line-height:1;
+    margin-bottom:1px;
+  }
+  .stat .l{
+    font-size:clamp(9.5px, .66vw, 16px);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-muted);
+    white-space:nowrap;
+  }
+  .stat.closures .n{color:var(--closure);}
+
+  /* ---------- Filter tabs ---------- */
+  .filters{
+    flex:0 1 auto;
+    max-width:100%;
+    margin-left:auto;
+    display:flex; gap:6px;
+    overflow-x:auto;
+  }
+  .filters button{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(12.5px, .87vw, 21px);
+    letter-spacing:.03em;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-muted);
+    padding:8px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .filters button:hover{border-color:var(--ink-faint);}
+  .filters button.active{
+    background:var(--ink); color:var(--paper); border-color:var(--ink);
+  }
+  .filters .fc-lv.active{background:var(--accent-lv); border-color:var(--accent-lv); color:#0e1a12;}
+  .filters .fc-iv.active{background:var(--accent-iv); border-color:var(--accent-iv); color:#1f0f04;}
+  .filters .fc-closure.active{background:var(--closure); border-color:var(--closure); color:#2a0803;}
+
+  /* ---------- Sections grid: two county columns side by side on the
+     screen panel, each scrolling independently so the outer 16:9 frame
+     never has to grow past the wall it hangs on. ---------- */
+  #sections{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:0 28px;
+  }
+  @media (min-width:640px){
+    #sections{ grid-template-columns:1fr 1fr; }
+    #sections::before{
+      content:''; position:absolute; top:16px; bottom:0; left:50%;
+      width:1px; background:var(--line-soft);
+    }
+  }
+  section.county{
+    display:flex; flex-direction:column;
+    min-height:0;
+    padding-top:14px;
+  }
+  .county-head{
+    display:flex; align-items:baseline; gap:10px;
+    margin-bottom:10px;
+    padding-bottom:7px;
+    border-bottom:2px solid var(--line);
+    flex:0 0 auto;
+  }
+  .county-head h2{
+    font-family:'Fjalla One', sans-serif;
+    font-weight:400;
+    font-size:clamp(19px, 1.32vw, 32px);
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    margin:0;
+  }
+  .county.lv .county-head{border-color:var(--accent-lv);}
+  .county.iv .county-head{border-color:var(--accent-iv);}
+  .county.lv h2{color:var(--accent-lv-ink);}
+  .county.iv h2{color:var(--accent-iv-ink);}
+  .county-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(13px, .9vw, 22px);
+    color:var(--ink-muted);
+  }
+  .empty-note{
+    font-size:clamp(14.5px, 1.01vw, 25px); color:var(--ink-muted); font-style:italic;
+    padding:14px 0;
+  }
+
+  /* ---------- Cards ---------- */
+  .cards{
+    display:flex; flex-direction:column; gap:10px;
+    overflow-y:auto; overflow-x:hidden;
+    padding-right:4px; margin-right:-4px;
+    scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+    /* a soft fade, not a hard edge, hints there's more to scroll to */
+    mask-image:linear-gradient(to bottom, black calc(100% - 26px), transparent 100%);
+    -webkit-mask-image:linear-gradient(to bottom, black calc(100% - 26px), transparent 100%);
+  }
+  .cards.at-bottom{ mask-image:none; -webkit-mask-image:none; }
+  .cards::-webkit-scrollbar{width:6px;}
+  .cards::-webkit-scrollbar-thumb{background:var(--line); border-radius:6px;}
+  .card{
+    display:flex;
+    flex:0 0 auto;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .card .rail{
+    flex:0 0 clamp(58px, 4vw, 96px);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px;
+    padding:8px 4px;
+    color:#fff;
+    text-align:center;
+  }
+  .county.lv .card .rail{background:var(--accent-lv);}
+  .county.iv .card .rail{background:var(--accent-iv);}
+  .rail .km{font-family:'JetBrains Mono', monospace; font-weight:700; font-size:clamp(17px, 1.2vw, 29px); line-height:1.15;}
+  .rail .kml{font-size:clamp(11px, .78vw, 18px); text-transform:uppercase; letter-spacing:.06em; opacity:.85;}
+
+  .card.highlight{border-color:var(--ink-faint);}
+  .card.highlight .rail{filter:saturate(1.15);}
+
+  .card-body{padding:clamp(12px,.85vw,19px) clamp(15px,1.05vw,23px) clamp(13px,.92vw,20px); flex:1; min-width:0;}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;}
+  .road-name{
+    font-family:'Fjalla One', sans-serif;
+    font-weight:400;
+    font-size:clamp(20px, 1.45vw, 34px);
+    letter-spacing:.01em;
+    margin:0;
+  }
+  .location{font-size:clamp(14px, 1vw, 23px); color:var(--ink-muted); margin-top:1px;}
+
+  .pill{
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(13px, .95vw, 23px); font-weight:600;
+    letter-spacing:.03em; text-transform:uppercase;
+    padding:4px 10px; border-radius:999px;
+    white-space:nowrap;
+  }
+  .pill.closure{background:var(--closure-soft); color:var(--closure);}
+  .pill.limit{background:var(--limit-soft); color:var(--limit);}
+  .pill.other{background:var(--other-soft); color:var(--other);}
+
+  .status{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:clamp(14px, 1vw, 23px); font-weight:600; color:var(--ink-muted);
+  }
+  .status .sd{width:8px;height:8px;border-radius:50%; background:var(--ink-faint); flex:0 0 auto;}
+  .status.now{color:var(--closure);}
+  .status.now .sd{background:var(--closure); box-shadow:0 0 0 3px var(--closure-soft);}
+  .status.soon{color:var(--focus);}
+  .status.soon .sd{background:var(--focus); box-shadow:0 0 0 3px rgba(47,95,196,.18);}
+  .status.done{color:var(--ink-faint);}
+
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:7px 13px; align-items:center;
+    margin-top:7px;
+  }
+  .cause{font-size:clamp(15px, 1.1vw, 25px); color:var(--ink-muted);}
+  .dates{font-size:clamp(14.5px, 1.04vw, 24px); color:var(--ink-muted);}
+  .dates b{font-family:'JetBrains Mono', monospace; font-weight:600; color:var(--ink);}
+
+  details.extra{margin-top:7px;}
+  details.extra summary{
+    cursor:pointer; font-size:clamp(15px, 1.1vw, 25px); color:var(--focus); font-weight:600;
+    list-style:none; display:inline-flex; align-items:center; gap:4px;
+  }
+  details.extra summary::-webkit-details-marker{display:none;}
+  details.extra summary::before{content:'▸'; font-size:11px; transition:transform .15s;}
+  details.extra[open] summary::before{transform:rotate(90deg);}
+  details.extra p{
+    margin:8px 0 0; font-size:clamp(15.5px, 1.13vw, 26px); color:var(--ink-muted);
+    padding:10px 12px; background:var(--surface-2); border-radius:7px;
+    white-space:pre-line;
+  }
+
+  .windows{margin-top:10px; display:flex; flex-direction:column; gap:6px;}
+  .window-row{
+    display:flex; align-items:center; gap:10px;
+    font-size:clamp(15px, 1.1vw, 25px); color:var(--ink-muted);
+    padding:6px 10px; background:var(--surface-2); border-radius:6px;
+  }
+  .window-row b{font-family:'JetBrains Mono', monospace; color:var(--ink); font-weight:600;}
+
+  /* ---------- Footer ---------- */
+  footer{
+    margin-top:10px; padding-top:10px; border-top:1px solid var(--line);
+    display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;
+    font-size:clamp(11.5px, .8vw, 19px); color:var(--ink-faint);
+    flex:0 0 auto;
+  }
+  footer .mono{color:var(--ink-muted);}
+
+  [hidden]{display:none !important;}
+
+  @media (max-width:859px){
+    .screen{ padding:20px 20px 14px; border-radius:0; }
+    .stage{ padding:0; }
+    section.county{ overflow:visible; padding-top:0; margin-top:22px; }
+    .cards{ overflow:visible; }
+  }
+</style>
+
+<div class="stage"><div class="screen">
+
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span> Tark Tee · Transpordiamet</div>
+    <h1>Virumaa teeolud</h1>
+    <div class="hero-sub">
+      <span>Seisuga <b id="asOf">—</b></span>
+      <span>Lääne-Viru ja Ida-Viru maakond</span>
+      <span>Uueneb automaatselt iga päev kell 8:00</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+  <div class="stats">
+    <div class="stat"><span class="n" id="statTotal">0</span><span class="l">Kirjet</span></div>
+    <div class="stat closures"><span class="n" id="statClosures">0</span><span class="l">Sulgemist</span></div>
+    <div class="stat"><span class="n" id="statActive">0</span><span class="l">Aktiivne</span></div>
+    <div class="stat"><span class="n">2</span><span class="l">Maakonda</span></div>
+  </div>
+
+  <nav class="filters">
+    <button data-filter="all" class="active">Kõik</button>
+    <button data-filter="LV" class="fc-lv">Lääne-Virumaa</button>
+    <button data-filter="IV" class="fc-iv">Ida-Virumaa</button>
+    <button data-filter="closure" class="fc-closure">Täielikud sulgemised</button>
+  </nav>
+  </div>
+
+  <div id="sections"></div>
+
+  <footer>
+    <span>Allikas: <span class="mono">tarktee.ee</span> (Transpordiameti Tark Tee, ArcGIS <span class="mono">restrictions_traffic</span>)</span>
+    <span class="mono" id="genAt">—</span>
+  </footer>
+
+</div></div>
+
+<script>
+// ---- Data (regenerated on every daily refresh) --------------------------
+const GENERATED_AT = 1796973471605; // set at build time
+const DATA = [
+  {county:"LV", road:"Rakvere–Jõepere tee", location:"Lepna alevik, Rakvere vald", kmFrom:3.2, kmTo:4.2,
+   cause:"Kommunikatsioonitrasside ehitus", effect:"Muu mõju", effectClass:"other", highlight:true,
+   windows:[{from:1792472400000, to:1811858400000, extra:"Kaablipaigaldus. Tööd toimuvad tee kõrval."}]},
+
+  {county:"LV", road:"Pärnu–Paide–Rakvere tee", location:"Sõmeru alevik, Rakvere vald", kmFrom:184.5, kmTo:184.6,
+   cause:"Kommunikatsioonitrasside ehitus", effect:"Muu mõju", effectClass:"other", highlight:false,
+   windows:[{from:1794981600000, to:1799964000000, extra:null}]},
+
+  {county:"IV", road:"Iisaku–Tudulinna–Avinurme tee", location:"Lemmaku küla/Pikati, Alutaguse vald", kmFrom:17.2, kmTo:17.7,
+   cause:"Materjali ladustamine", effect:"Kiiruspiirang", effectClass:"limit", highlight:true,
+   windows:[{from:1789974000000, to:1806505200000, extra:"Metsamaterjali ladustamis- ja laadimistööd. Tööde ajal kiirus piiratud 50 km/h."}]},
+
+  {county:"IV", road:"Oonurme–Peressaare tee", location:"Oonurme küla, Alutaguse vald", kmFrom:0.1, kmTo:0.1,
+   cause:"Kommunikatsioonitrasside ehitus", effect:"Muu mõju", effectClass:"other", highlight:true,
+   windows:[{from:1795730400000, to:1803765600000, extra:"Tööd toimuvad tee kõrval."}]},
+
+  {county:"IV", road:"Rakvere–Rannapungerja tee", location:"Oonurme küla, Alutaguse vald", kmFrom:51.2, kmTo:54.9,
+   cause:"Kommunikatsioonitrasside ehitus", effect:"Muu mõju", effectClass:"other", highlight:true,
+   windows:[{from:1795730400000, to:1803826800000, extra:"Kolm piirangupunkti: km 51,2 (27.11.2026 08:00 – 28.02.2027 17:00), km 52,9 ja km 54,9 (27.11.2026 00:00 – 28.02.2027 00:00). Tööd toimuvad tee kõrval."}]},
+
+  {county:"IV", road:"Kohtla-Järve–Mäetaguse tee", location:"Arvila küla, Mäetaguse alevik, Alutaguse vald", kmFrom:18.6, kmTo:19.0,
+   cause:"Materjali ladustamine", effect:"Kiiruspiirang", effectClass:"limit", highlight:false,
+   windows:[{from:1793088000000, to:1798732800000, extra:"Tööde teostamise ajal kiirus piiratud 50 km/h."}]},
+
+  {county:"IV", road:"Jõhvi–Vasknarva tee", location:"Vasknarva küla/Jaama küla, Alutaguse vald", kmFrom:45.7, kmTo:45.7,
+   cause:"Kommunikatsioonitrasside ehitus", effect:"Muu mõju", effectClass:"other", highlight:false,
+   windows:[{from:1795424400000, to:1801234800000, extra:"Tööd toimuvad tee kõrval."}]},
+];
+
+// ---- Helpers --------------------------------------------------------------
+const TZ = "Europe/Tallinn";
+const dtFmt = new Intl.DateTimeFormat('et-EE', {timeZone:TZ, day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+const dFmt = new Intl.DateTimeFormat('et-EE', {timeZone:TZ, day:'2-digit', month:'2-digit', year:'numeric'});
+
+function fmtRange(from, to){
+  const fromStr = dtFmt.format(new Date(from));
+  const toStr = dtFmt.format(new Date(to));
+  return fromStr + " – " + toStr;
+}
+function windowStatus(from, to, now){
+  if (now < from) return {cls:'soon', label:'Algab ' + dFmt.format(new Date(from))};
+  if (now > to) return {cls:'done', label:'Lõppenud'};
+  return {cls:'now', label:'Aktiivne praegu'};
+}
+function esc(s){
+  return (s||'').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+
+function pickPrimaryWindow(item, now){
+  // One line has to represent the whole card: prefer whichever window is
+  // live right now, else the next one still to come, else the last past one.
+  const live = item.windows.find(w => now >= w.from && now <= w.to);
+  if (live) return live;
+  const upcoming = item.windows.filter(w => w.from > now).sort((a,b)=>a.from-b.from)[0];
+  if (upcoming) return upcoming;
+  return item.windows.slice().sort((a,b)=>b.to-a.to)[0];
+}
+
+function renderCard(item, now){
+  const kmLabel = item.kmFrom === item.kmTo ? item.kmFrom.toFixed(1) : item.kmFrom.toFixed(1) + '–' + item.kmTo.toFixed(1);
+  const multi = item.windows.length > 1;
+  const primary = pickPrimaryWindow(item, now);
+  const primaryStatus = windowStatus(primary.from, primary.to, now);
+
+  // Collapsed detail: for a single window, its own note (if any); for
+  // several, every window listed with its own status, so the card stays
+  // one line tall until someone asks for more.
+  let detailHtml = '';
+  if (multi){
+    const rows = item.windows.map(w=>{
+      const ws = windowStatus(w.from, w.to, now);
+      return `<div class="window-row"><span class="status ${ws.cls}"><span class="sd"></span>${esc(ws.label)}</span><b>${fmtRange(w.from,w.to)}</b></div>`;
+    }).join('');
+    const note = primary.extra ? `<p style="margin:0 0 6px">${esc(primary.extra)}</p>` : '';
+    detailHtml = `<details class="extra"><summary>${item.windows.length} ajaakent</summary>${note}<div class="windows">${rows}</div></details>`;
+  } else if (item.windows[0].extra){
+    detailHtml = `<details class="extra"><summary>Lisainfo</summary><p>${esc(item.windows[0].extra)}</p></details>`;
+  }
+
+  return `
+  <article class="card ${item.highlight ? 'highlight' : ''}" data-county="${item.county}" data-closure="${item.effectClass === 'closure' ? '1':'0'}">
+    <div class="rail"><span class="km">${esc(kmLabel)}</span><span class="kml">km</span></div>
+    <div class="card-body">
+      <div class="card-top">
+        <div>
+          <p class="road-name">${esc(item.road)}</p>
+          <div class="location">${esc(item.location)}</div>
+        </div>
+        <span class="pill ${item.effectClass}">${esc(item.effect)}</span>
+      </div>
+      <div class="meta-row">
+        <span class="cause">${esc(item.cause)}</span>
+        <span class="status ${primaryStatus.cls}"><span class="sd"></span>${esc(primaryStatus.label)}</span>
+      </div>
+      <div class="meta-row">
+        <span class="dates">Kehtib <b>${fmtRange(primary.from, primary.to)}</b></span>
+      </div>
+      ${detailHtml}
+    </div>
+  </article>`;
+}
+
+function renderCounty(code, label){
+  const items = DATA.filter(d => d.county === code)
+    .sort((a,b) => (b.highlight - a.highlight) || (a.road.localeCompare(b.road, 'et')));
+  const body = items.length
+    ? `<div class="cards">${items.map(i=>renderCard(i, Date.now())).join('')}</div>`
+    : `<p class="empty-note">Täna ${label === 'Lääne-Virumaa' ? 'Lääne-Virumaal' : 'Ida-Virumaal'} teadaolevaid liikluspiiranguid ei ole.</p>`;
+  return `
+  <section class="county ${code.toLowerCase()}" data-county-section="${code}">
+    <div class="county-head">
+      <h2>${label}</h2>
+      <span class="county-count mono">${items.length} kirjet</span>
+    </div>
+    ${body}
+  </section>`;
+}
+
+function paint(){
+  document.getElementById('sections').innerHTML =
+    renderCounty('LV', 'Lääne-Virumaa') + renderCounty('IV', 'Ida-Virumaa');
+
+  document.getElementById('statTotal').textContent = DATA.length;
+  document.getElementById('statClosures').textContent = DATA.filter(d=>d.effectClass==='closure').length;
+  const now = Date.now();
+  document.getElementById('statActive').textContent = DATA.filter(d => d.windows.some(w => now>=w.from && now<=w.to)).length;
+
+  document.getElementById('asOf').textContent = dtFmt.format(new Date(GENERATED_AT));
+  document.getElementById('genAt').textContent = 'genereeritud ' + dtFmt.format(new Date(GENERATED_AT));
+
+  // Fade the bottom edge of a scrollable card list only while there is
+  // more to reveal below — gone at rest if everything already fits,
+  // gone again once scrolled all the way down.
+  document.querySelectorAll('.cards').forEach(list=>{
+    const sync = () => {
+      const more = list.scrollHeight - list.clientHeight - list.scrollTop > 4;
+      list.classList.toggle('at-bottom', !more);
+    };
+    sync();
+    list.addEventListener('scroll', sync, {passive:true});
+    window.addEventListener('resize', sync);
+    startAutoCycle(list);
+  });
+}
+
+// A wall-mounted screen has no mouse, no touch, no remote — a scrollbar
+// nobody can touch would just permanently hide whatever doesn't fit.
+// So when a county's list is taller than its frame, the list scrolls
+// itself: rest at the top, drift down at reading pace, rest at the
+// bottom, then reset — every card gets its moment on screen without
+// anyone in the room. If a person IS at a mouse/trackpad/touchscreen,
+// touching the list pauses the drift so they can read at their own pace.
+function startAutoCycle(list){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD_MS = 4200;
+  const PX_PER_SEC = 24;
+  const RESUME_AFTER_MS = 6000;
+  let paused = false, resumeTimer = null;
+
+  const pause = () => {
+    paused = true;
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => { paused = false; }, RESUME_AFTER_MS);
+  };
+  ['pointerdown', 'wheel', 'touchstart'].forEach(evt =>
+    list.addEventListener(evt, pause, {passive:true}));
+
+  const sleep = ms => new Promise(resolve => {
+    (function tick(){ paused ? setTimeout(tick, 250) : setTimeout(resolve, ms); })();
+  });
+  const scrollTo = (target, duration) => new Promise(resolve => {
+    const start = list.scrollTop, delta = target - start, t0 = performance.now();
+    if (reduceMotion || duration <= 0 || Math.abs(delta) < 1){ list.scrollTop = target; return resolve(); }
+    (function frame(now){
+      if (paused) return requestAnimationFrame(frame);
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;
+      list.scrollTop = start + delta * eased;
+      p < 1 ? requestAnimationFrame(frame) : resolve();
+    })(t0);
+  });
+
+  (async function loop(){
+    while (true){
+      const max = list.scrollHeight - list.clientHeight;
+      if (max <= 4){ await sleep(HOLD_MS); continue; }
+      await sleep(HOLD_MS);
+      await scrollTo(max, Math.max(900, (max / PX_PER_SEC) * 1000));
+      await sleep(HOLD_MS);
+      await scrollTo(0, Math.max(600, (max / PX_PER_SEC) * 500));
+    }
+  })();
+}
+
+document.querySelectorAll('.filters button').forEach(btn=>{
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.card').forEach(card=>{
+      let show = true;
+      if (f === 'LV' || f === 'IV') show = card.dataset.county === f;
+      if (f === 'closure') show = card.dataset.closure === '1';
+      card.hidden = !show;
+    });
+    document.querySelectorAll('[data-county-section]').forEach(sec=>{
+      if (f === 'LV' || f === 'IV'){ sec.hidden = sec.dataset.countySection !== f; }
+      else { sec.hidden = false; }
+    });
+  });
+});
+
+paint();
+</script>
+
+</body></html>
